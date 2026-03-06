@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>スマホ風ガチャゲーム</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:linear-gradient(180deg,#0f2027,#203a43,#2c5364);
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#stage{
+    height:300px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    width:200px;
+    height:280px;
+    perspective:1000px;
+}
+
+.inner{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform 0.8s;
+}
+
+.flip{
+    transform:rotateY(180deg);
+}
+
+.front,.back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:15px;
+    backface-visibility:hidden;
+}
+
+.front{
+    background:linear-gradient(135deg,#444,#222);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+}
+
+.back{
+    transform:rotateY(180deg);
+    background:white;
+    color:black;
+    text-align:center;
+    padding:10px;
+}
+
+.back img{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.name{
+    margin-top:10px;
+    font-size:20px;
+}
+
+.rarity{
+    font-size:18px;
+}
+
+button{
+    margin-top:20px;
+    font-size:20px;
+    padding:12px 30px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    background:gold;
+}
+
+.effect{
+    position:absolute;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    opacity:0;
+}
+
+.showEffect{
+    animation:flash 0.8s;
+}
+
+@keyframes flash{
+    0%{opacity:0}
+    50%{opacity:1}
+    100%{opacity:0}
+}
+
+.r1{background:#aaa}
+.r2{background:#4aa3ff}
+.r3{background:#4aff88}
+.r4{background:#b84aff}
+.r5{background:gold}
+</style>
+</head>
+
+<body>
+
+<h1>🎰 ガチャ</h1>
+
+<div id="stage">
+
+<div class="card">
+<div class="inner" id="cardInner">
+
+<div class="front">
+❓
+</div>
+
+<div class="back" id="cardBack">
+<img id="charImg">
+<div class="name" id="charName"></div>
+<div class="rarity" id="charRarity"></div>
+</div>
+
+</div>
+</div>
+
+<div id="effect" class="effect"></div>
+
+</div>
+
+<button onclick="gacha()">ガチャを引く</button>
+
+<script>
+
+const characters = [
+{ name:"スライム", rarity:1, img:"https://picsum.photos/seed/slime/200"},
+{ name:"村人", rarity:1, img:"https://picsum.photos/seed/villager/200"},
+
+{ name:"弓使い", rarity:2, img:"https://picsum.photos/seed/archer/200"},
+{ name:"剣士", rarity:2, img:"https://picsum.photos/seed/swordsman/200"},
+
+{ name:"魔法使い", rarity:3, img:"https://picsum.photos/seed/mage/200"},
+{ name:"騎士", rarity:3, img:"https://picsum.photos/seed/knight/200"},
+
+{ name:"大魔導士", rarity:4, img:"https://picsum.photos/seed/wizard/200"},
+{ name:"ドラゴンハンター", rarity:4, img:"https://picsum.photos/seed/hunter/200"},
+
+{ name:"伝説の勇者", rarity:5, img:"https://picsum.photos/seed/hero/200"}
+];
+
+function getRarity(){
+
+let r=Math.random();
+
+if(r<0.5) return 1;
+if(r<0.75) return 2;
+if(r<0.9) return 3;
+if(r<0.98) return 4;
+
+return 5;
+
+}
+
+function gacha(){
+
+const card=document.getElementById("cardInner");
+const effect=document.getElementById("effect");
+
+card.classList.remove("flip");
+
+effect.className="effect";
+
+setTimeout(()=>{
+
+let rarity=getRarity();
+
+let pool=characters.filter(c=>c.rarity===rarity);
+let char=pool[Math.floor(Math.random()*pool.length)];
+
+document.getElementById("charImg").src=char.img;
+document.getElementById("charName").innerText=char.name;
+document.getElementById("charRarity").innerText="★".repeat(rarity);
+
+effect.classList.add("showEffect","r"+rarity);
+
+card.classList.add("flip");
+
+},800);
+
+}
+
+</script>
+
+</body>
+</html>
